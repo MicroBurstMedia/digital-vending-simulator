@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sell & Earn™ Simulator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0e27;
+            color: white;
+            overflow-x: hidden;
+        }
+        
+        /* Animated Background */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(90deg, rgba(102,126,234,0.1) 1px, transparent 1px),
+                linear-gradient(rgba(102,126,234,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+            z-index: 0;
+        }
+        
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: rgba(102,126,234,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(102,126,234,0.3);
+            border-radius: 15px;
+            padding: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.8;
+            font-size: 1.2em;
+        }
+        
+        /* Stats Bar */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: rgba(102,126,234,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(102,126,234,0.3);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(102,126,234,0.6);
+        }
+        
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            opacity: 0.7;
+            font-size: 0.9em;
+        }
+        
+        /* Split View */
+        .split-view {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        /* Panel Styles */
+        .panel {
+            background: rgba(10,14,39,0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(102,126,234,0.3);
+            border-radius: 15px;
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+        
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(102,126,234,0.2);
+        }
+        
+        .panel-title {
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .role-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.7em;
+            font-weight: 600;
+        }
+        
+        .badge-customer {
+            background: rgba(102,126,234,0.2);
+            color: #667eea;
+        }
+        
+        .badge-owner {
+            background: rgba(118,75,162,0.2);
+            color: #764ba2;
+        }
+        
+        /* Product Grid */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .product-card {
+            background: rgba(102,126,234,0.05);
+            border: 2px solid rgba(102,126,234,0.2);
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .product-card:hover {
+            border-color: rgba(102,126,234,0.6);
+            transform: scale(1.02);
+        }
+        
+        .product-icon {
+            font-size: 3em;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        .product-name {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+        
+        .product-price {
+            color: #28a745;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .product-desc {
+            opacity: 0.7;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+        }
+        
+        /* Buttons */
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+        
+        .btn-buy {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-buy:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102,126,234,0.5);
+        }
+        
+        .btn-action {
+            background: rgba(102,126,234,0.2);
+            color: white;
+            border: 1px solid rgba(102,126,234,0.5);
+            margin-top: 10px;
+        }
+        
+        .btn-action:hover {
+            background: rgba(102,126,234,0.4);
+        }
+        
+        /* Order Feed */
+        .order-feed {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+        
+        .order-item {
+            background: rgba(102,126,234,0.05);
+            border-left: 3px solid #28a745;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            animation: slideIn 0.3s;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .order-id {
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .order-amount {
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        .order-details {
+            font-size: 0.9em;
+            opacity: 0.8;
+            line-height: 1.5;
+        }
+        
+        .order-status {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            margin-top: 5px;
+            background: rgba(40,167,69,0.2);
+            color: #28a745;
+        }
+        
+        /* Customer List */
+        .customer-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .customer-item {
+            background: rgba(102,126,234,0.05);
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .customer-name {
+            font-weight: 600;
+        }
+        
+        .customer-spent {
+            color: #28a745;
+            font-size: 0.9em;
+        }
+        
+        /* Info Box */
+        .info-box {
+            background: rgba(102,126,234,0.1);
+            border-left: 3px solid #667eea;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+        
+        .info-box strong {
+            color: #667eea;
+        }
+        
+        /* Checkout Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: #0a0e27;
+            border: 2px solid rgba(102,126,234,0.5);
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .modal-header {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            opacity: 0.8;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(102,126,234,0.1);
+            border: 1px solid rgba(102,126,234,0.3);
+            border-radius: 8px;
+            color: white;
+            font-size: 1em;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: rgba(102,126,234,0.6);
+        }
+        
+        .checkout-summary {
+            background: rgba(102,126,234,0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+        }
+        
+        .summary-total {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #28a745;
+            border-top: 1px solid rgba(102,126,234,0.3);
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+        
+        /* Success Animation */
+        .success-animation {
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            background: #28a745;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            animation: scaleIn 0.5s;
+        }
+        
+        @keyframes scaleIn {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+        
+        .download-link {
+            background: rgba(102,126,234,0.2);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .download-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        /* Control Panel */
+        .control-panel {
+            background: rgba(102,126,234,0.05);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .control-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+        
+        .slider-group {
+            margin-bottom: 15px;
+        }
+        
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: rgba(102,126,234,0.3);
+            border-radius: 5px;
+            outline: none;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            opacity: 0.5;
+        }
+        
+        .empty-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .split-view {
+                grid-template-columns: 1fr;
+            }
+            .stats-bar {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>💎 Sell & Earn™ Simulator</h1>
+            <p>Digital Vending Machine - Watch Your Business Run on Autopilot</p>
+        </div>
+
+        <!-- Stats Dashboard -->
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-value" id="totalRevenue">$0</div>
+                <div class="stat-label">Total Revenue</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalOrders">0</div>
+                <div class="stat-label">Orders</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="conversionRate">0%</div>
+                <div class="stat-label">Conversion</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="avgFulfillment">~2s</div>
+                <div class="stat-label">Fulfillment</div>
+            </div>
+        </div>
+
+        <!-- Split View: Customer vs Owner -->
+        <div class="split-view">
+            <!-- LEFT: Customer Storefront -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        🛍️ Customer Storefront
+                        <span class="role-badge badge-customer">BUYER VIEW</span>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <strong>💡 What Customers See:</strong> A simple product catalog. No complex e-commerce platform needed. Just clean pages with buy buttons.
+                </div>
+
+                <div class="product-grid" id="productGrid">
+                    <!-- Products will be dynamically generated -->
+                </div>
+
+                <button class="btn btn-action" onclick="simulateCustomer()">
+                    🤖 Simulate AI Customer Purchase
+                </button>
+            </div>
+
+            <!-- RIGHT: Business Owner Dashboard -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        📊 Business Dashboard
+                        <span class="role-badge badge-owner">OWNER VIEW</span>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <strong>💡 What You Control:</strong> Real-time order tracking, revenue analytics, and automated fulfillment. No employees needed.
+                </div>
+
+                <!-- Control Panel -->
+                <div class="control-panel">
+                    <div class="control-title">⚙️ Business Controls</div>
+                    
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>AI Customer Frequency</span>
+                            <span id="frequencyValue">Medium</span>
+                        </div>
+                        <input type="range" id="customerFrequency" min="1" max="3" value="2" oninput="updateFrequency()">
+                    </div>
+                    
+                    <button class="btn btn-action" onclick="addProduct()">
+                        ➕ Add New Product (Pro Feature)
+                    </button>
+                </div>
+
+                <!-- Recent Orders -->
+                <h3 style="margin: 20px 0 10px 0; color: #667eea;">📦 Recent Orders</h3>
+                <div class="order-feed" id="orderFeed">
+                    <div class="empty-state">
+                        <div class="empty-icon">📭</div>
+                        <div>No orders yet</div>
+                        <div style="font-size: 0.85em;">Waiting for customers...</div>
+                    </div>
+                </div>
+
+                <!-- Customer List -->
+                <h3 style="margin: 20px 0 10px 0; color: #667eea;">👥 Customer List</h3>
+                <div class="customer-list" id="customerList">
+                    <div class="empty-state">
+                        <div class="empty-icon">👤</div>
+                        <div>No customers yet</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="modal" id="checkoutModal">
+        <div class="modal-content">
+            <div id="checkoutForm">
+                <div class="modal-header">🛒 Checkout</div>
+                
+                <div class="checkout-summary">
+                    <div class="summary-row">
+                        <span>Product:</span>
+                        <span id="checkoutProduct"></span>
+                    </div>
+                    <div class="summary-row summary-total">
+                        <span>Total:</span>
+                        <span id="checkoutTotal"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Name *</label>
+                    <input type="text" id="customerName" placeholder="John Doe">
+                </div>
+
+                <div class="form-group">
+                    <label>Email *</label>
+                    <input type="email" id="customerEmail" placeholder="john@example.com">
+                </div>
+
+                <button class="btn btn-buy" onclick="processPayment()">
+                    💳 Pay Now
+                </button>
+                <button class="btn btn-action" onclick="closeCheckout()">
+                    Cancel
+                </button>
+            </div>
+
+            <div id="successView" style="display: none;">
+                <div class="success-animation">
+                    <div class="success-icon">✓</div>
+                    <h2>Payment Successful!</h2>
+                    <p style="opacity: 0.8; margin-top: 10px;">Order processed and fulfilled automatically</p>
+                    
+                    <div class="download-link">
+                        <strong>📥 Your Download:</strong><br>
+                        <a href="#" onclick="alert('In production, this would be a real download link'); return false;">
+                            Click here to download your product
+                        </a>
+                    </div>
+
+                    <button class="btn btn-action" onclick="closeCheckout()">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === GLOBAL STATE ===
+        let orders = [];
+        let customers = {};
+        let stats = {
+            totalRevenue: 0,
+            totalOrders: 0,
+            totalVisits: 0
+        };
+        let aiCustomerInterval = null;
+        let currentProduct = null;
+
+        // === PRODUCT CATALOG ===
+        // In production, this would come from a backend/database
+        const products = [
+            {
+                id: 1,
+                name: 'E-Book Bundle',
+                price: 29.99,
+                icon: '📚',
+                description: '10 premium business e-books'
+            },
+            {
+                id: 2,
+                name: 'Video Course',
+                price: 49.99,
+                icon: '🎥',
+                description: 'Complete marketing masterclass'
+            },
+            {
+                id: 3,
+                name: 'Template Pack',
+                price: 19.99,
+                icon: '📋',
+                description: '50 professional templates'
+            },
+            {
+                id: 4,
+                name: 'Software Tool',
+                price: 99.99,
+                icon: '⚙️',
+                description: 'Productivity automation suite'
+            }
+        ];
+
+        // === INITIALIZATION ===
+        function init() {
+            renderProducts();
+            updateStats();
+            startAICustomers();
+        }
+
+        // === RENDER PRODUCTS ===
+        function renderProducts() {
+            const grid = document.getElementById('productGrid');
+            grid.innerHTML = '';
+
+            products.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="product-icon">${product.icon}</div>
+                    <div class="product-name">${product.name}</div>
+                    <div class="product-price">$${product.price.toFixed(2)}</div>
+                    <div class="product-desc">${product.description}</div>
+                    <button class="btn btn-buy" onclick="openCheckout(${product.id})">
+                        Buy Now →
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // === CHECKOUT FLOW ===
+        function openCheckout(productId) {
+            currentProduct = products.find(p => p.id === productId);
+            
+            document.getElementById('checkoutProduct').textContent = currentProduct.name;
+            document.getElementById('checkoutTotal').textContent = '$' + currentProduct.price.toFixed(2);
+            
+            document.getElementById('checkoutForm').style.display = 'block';
+            document.getElementById('successView').style.display = 'none';
+            document.getElementById('checkoutModal').classList.add('show');
+            
+            // Track visit for conversion rate
+            stats.totalVisits++;
+        }
+
+        function closeCheckout() {
+            document.getElementById('checkoutModal').classList.remove('show');
+            document.getElementById('customerName').value = '';
+            document.getElementById('customerEmail').value = '';
+        }
+
+        function processPayment() {
+            const name = document.getElementById('customerName').value.trim();
+            const email = document.getElementById('customerEmail').value.trim();
+
+            if (!name || !email) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            // Create order
+            createOrder(currentProduct, name, email);
+
+            // Show success screen
+            document.getElementById('checkoutForm').style.display = 'none';
+            document.getElementById('successView').style.display = 'block';
+
+            // Auto-close after 3 seconds
+            setTimeout(closeCheckout, 3000);
+        }
+
+        // === ORDER CREATION ENGINE ===
+        function createOrder(product, customerName, customerEmail, isAI = false) {
+            const orderId = 1000 + orders.length + 1;
+            const order = {
+                id: orderId,
+                productId: product.id,
+                productName: product.name,
+                price: product.price,
+                customerName: customerName,
+                customerEmail: customerEmail,
+                timestamp: new Date().toISOString(),
+                displayTime: new Date().toLocaleTimeString(),
+                status: 'fulfilled',
+                isAI: isAI
+            };
+
+            // Add order
+            orders.unshift(order);
+
+            // Update customer record
+            if (!customers[customerEmail]) {
+                customers[customerEmail] = {
+                    name: customerName,
+                    email: customerEmail,
+                    totalSpent: 0,
+                    orderCount: 0
+                };
+            }
+            customers[customerEmail].totalSpent += product.price;
+            customers[customerEmail].orderCount++;
+
+            // Update stats
+            stats.totalRevenue += product.price;
+            stats.totalOrders++;
+
+            // Render updates
+            renderOrders();
+            renderCustomers();
+            updateStats();
+
+            return order;
+        }
+
+        // === RENDER ORDERS ===
+        function renderOrders() {
+            const feed = document.getElementById('orderFeed');
+            
+            if (orders.length === 0) {
+                feed.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📭</div>
+                        <div>No orders yet</div>
+                    </div>
+                `;
+                return;
+            }
+
+            feed.innerHTML = '';
+            const recentOrders = orders.slice(0, 10);
+
+            recentOrders.forEach(order => {
+                const item = document.createElement('div');
+                item.className = 'order-item';
+                item.innerHTML = `
+                    <div class="order-header">
+                        <span class="order-id">#${order.id}</span>
+                        <span class="order-amount">$${order.price.toFixed(2)}</span>
+                    </div>
+                    <div class="order-details">
+                        <strong>${order.productName}</strong><br>
+                        Customer: ${order.customerName}${order.isAI ? ' 🤖' : ''}<br>
+                        ${order.displayTime}
+                        <div class="order-status">✅ Fulfilled Automatically</div>
+                    </div>
+                `;
+                feed.appendChild(item);
+            });
+        }
+
+        // === RENDER CUSTOMERS ===
+        function renderCustomers() {
+            const list = document.getElementById('customerList');
+            const customerArray = Object.values(customers).sort((a, b) => b.totalSpent - a.totalSpent);
+
+            if (customerArray.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">👤</div>
+                        <div>No customers yet</div>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = '';
+            customerArray.slice(0, 10).forEach(customer => {
+                const item = document.createElement('div');
+                item.className = 'customer-item';
+                item.innerHTML = `
+                    <div>
+                        <div class="customer-name">${customer.name}</div>
+                        <div style="opacity: 0.7; font-size: 0.85em;">${customer.orderCount} orders</div>
+                    </div>
+                    <div class="customer-spent">$${customer.totalSpent.toFixed(2)}</div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        // === UPDATE STATS ===
+        function updateStats() {
+            document.getElementById('totalRevenue').textContent = '$' + stats.totalRevenue.toFixed(2);
+            document.getElementById('totalOrders').textContent = stats.totalOrders;
+            
+            const conversion = stats.totalVisits > 0 ? Math.round((stats.totalOrders / stats.totalVisits) * 100) : 0;
+            document.getElementById('conversionRate').textContent = conversion + '%';
+        }
+
+        // === AI CUSTOMER SIMULATION ===
+        const aiNames = ['Alex Johnson', 'Sarah Williams', 'Mike Chen', 'Emma Davis', 'David Lee', 'Lisa Brown', 'Tom Wilson', 'Amy Taylor', 'Chris Martin', 'Julia Garcia'];
+
+        function simulateCustomer() {
+            // Pick random product
+            const product = products[Math.floor(Math.random() * products.length)];
+            
+            // Generate AI customer
+            const name = aiNames[Math.floor(Math.random() * aiNames.length)];
+            const email = name.toLowerCase().replace(' ', '.') + '@customer.ai';
+            
+            // Track visit
+            stats.totalVisits++;
+            
+            // 70% conversion rate for AI customers
+            if (Math.random() < 0.7) {
+                createOrder(product, name, email, true);
+            }
+        }
+
+        function startAICustomers() {
+            if (aiCustomerInterval) clearInterval(aiCustomerInterval);
+            
+            const frequency = parseInt(document.getElementById('customerFrequency').value);
+            const intervals = {
+                1: 15000, // Low: 15 seconds
+                2: 8000,  // Medium: 8 seconds
+                3: 4000   // High: 4 seconds
+            };
+            
+            aiCustomerInterval = setInterval(simulateCustomer, intervals[frequency]);
+        }
+
+        function updateFrequency() {
+            const frequency = parseInt(document.getElementById('customerFrequency').value);
+            const labels = { 1: 'Low', 2: 'Medium', 3: 'High' };
+            document.getElementById('frequencyValue').textContent = labels[frequency];
+            startAICustomers();
+        }
+
+        function addProduct() {
+            alert('🚀 PRO FEATURE\n\nIn the full version, you can:\n• Add unlimited products\n• Set custom prices\n• Upload real files\n• Connect payment processors\n• Auto-deliver via email');
+        }
+
+        // === INITIALIZE ON LOAD ===
+        window.onload = init;
+
+        // === PRODUCTION UPGRADE PATH ===
+        /*
+        TO CONVERT THIS DEMO TO REAL SELL & EARN SYSTEM:
+
+        1. PAYMENT INTEGRATION
+           - Add Stripe, PayPal, or crypto payment gateway
+           - Replace processPayment() with real API calls
+           - Handle webhooks for payment confirmation
+
+        2. REAL PRODUCT DELIVERY
+           - Store actual files in cloud storage (S3, Cloudflare R2)
+           - Generate secure download links with expiration
+           - Send automated emails with download links
+
+        3. BACKEND DATABASE
+           - Replace localStorage with PostgreSQL/MongoDB
+           - Store orders, customers, products permanently
+           - Add user authentication for multi-seller platform
+
+        4. ADVANCED ANALYTICS
+           - Track conversion funnels
+           - A/B test pricing
+           - Customer lifetime value calculations
+           - Revenue forecasting
+
+        5. AUTOMATION
+           - Auto-fulfill orders via API
+           - Send confirmation emails (SendGrid, Mailgun)
+           - Generate invoices automatically
+           - Sync with accounting software
+
+        6. MULTI-SELLER PLATFORM
+           - Allow multiple sellers to create stores
+           - Revenue sharing system
+           - Seller dashboards
+           - Commission tracking
+
+        7. MARKETING TOOLS
+           - Coupon codes and discounts
+           - Affiliate program
+           - Email marketing integration
+           - Upsell/cross-sell logic
+
+        8. INTERLINK METHOD™ EXPANSION
+           - Each product gets unique URL
+           - Shareable payment links
+           - Social media integrations
+           - No-code product page builder
+        */
+    </script>
+</body>
+</html>
